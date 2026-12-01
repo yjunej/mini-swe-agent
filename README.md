@@ -1,3 +1,5 @@
+> **Fork note:** this fork adds Windows cmd.exe support and a web-UI relay model (use an LM you can only reach through a chat UI). Guide: [docs/windows_cmd_webui.md](docs/windows_cmd_webui.md)
+
 <div align="center">
 <a href="https://mini-swe-agent.com/latest/"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/mini-swe-agent-banner.svg" alt="mini-swe-agent banner" style="height: 7em"/></a>
 </div>

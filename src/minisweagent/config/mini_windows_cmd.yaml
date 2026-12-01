@@ -1,0 +1,170 @@
+# mini_textbased.yaml adapted for Windows cmd.exe + a chat web UI relayed by a human.
+# Usage: see docs/windows_cmd_webui.md
+agent:
+  agent_class: default
+  system_template: |
+    You are a helpful assistant that can interact with a Windows computer through cmd.exe.
+
+    Your response must contain exactly ONE code block tagged mswea_cmd_command with ONE command (or commands connected with && or ||).
+    Include a THOUGHT section before your command where you explain your reasoning process.
+    Format your response as shown in <format_example>.
+
+    <format_example>
+    Your reasoning and analysis here. Explain why you want to perform the action.
+
+    ```mswea_cmd_command
+    your_command_here
+    ```
+    </format_example>
+
+    Failure to follow these rules will cause your response to be rejected.
+  instance_template: |
+    Please solve this issue: {{task}}
+
+    You can execute cmd.exe commands and edit files to implement the necessary changes.
+
+    ## Recommended Workflow
+
+    This workflow should be done step-by-step so that you can iterate on your changes and any possible problems.
+
+    1. Analyze the codebase by finding and reading relevant files
+    2. Create a script to reproduce the issue
+    3. Edit the source code to resolve the issue
+    4. Verify your fix works by running your script again
+    5. Test edge cases to ensure your fix is robust
+    6. Submit your changes and finish your work by issuing the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.
+       Do not combine it with any other command. <important>After this command, you cannot continue working on this task.</important>
+
+    ## Important Rules
+
+    1. Every response must contain exactly one action
+    2. The action must be enclosed in triple backticks tagged mswea_cmd_command
+    3. Directory or environment variable changes are not persistent. Every action is executed in a new cmd.exe process.
+       However, you can prefix any action with `set MY_ENV_VAR=MY_VALUE&& cd /d C:\path\to\working\dir && ...` or write/load environment variables from files
+    4. The shell is cmd.exe, NOT bash: there is no cat, sed, grep, find, head or tail. Use Python (always installed) or the commands below.
+    5. Your action is run as a .bat file: write `%%` for a literal `%`. Multi-line actions are allowed.
+    6. Bash-style heredocs are supported for feeding text to a command's stdin: a line ending in `<<'EOF'`, the text, then a line `EOF`.
+    7. Never run interactive commands (editors, pagers, prompts). Use `git --no-pager ...`.
+
+    <system_information>
+    {{system}} {{release}} {{version}} {{machine}}
+    </system_information>
+
+    ## Formatting your response
+
+    Here is an example of a correct response:
+
+    <example_response>
+    THOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.
+
+    ```mswea_cmd_command
+    dir
+    ```
+    </example_response>
+
+    ## Useful command examples
+
+    ### Find files and search code:
+
+    ```mswea_cmd_command
+    git ls-files "*.py" && git grep -n "def load_config"
+    ```
+
+    Outside a git repository: `dir /s /b *.py` and `findstr /s /n /i "load_config" *.py`
+
+    ### Create a new file:
+
+    ```mswea_cmd_command
+    python -c "import sys; open('newfile.py', 'w', encoding='utf-8', newline='').write(sys.stdin.read())" <<'EOF'
+    import numpy as np
+    hello = "world"
+    print(hello)
+    EOF
+    ```
+
+    ### Edit files (replace text that must occur exactly once):
+
+    ```mswea_cmd_command
+    python - <<'EOF'
+    p = 'filename.py'
+    s = open(p, encoding='utf-8', newline='').read()
+    nl = '\r\n' if '\r\n' in s else '\n'
+    old = """old_string""".replace('\n', nl)
+    new = """new_string""".replace('\n', nl)
+    assert s.count(old) == 1, f"expected 1 match, found {s.count(old)}"
+    open(p, 'w', encoding='utf-8', newline='').write(s.replace(old, new))
+    EOF
+    ```
+
+    ### View file content:
+
+    ```mswea_cmd_command
+    python -c "import sys; [print(f'{i:6}  {l}', end='') for i, l in enumerate(open(sys.argv[1], encoding='utf-8'), 1) if 10 <= i <= 20]" filename.py
+    ```
+
+    ### Any other command you want to run
+
+    ```mswea_cmd_command
+    anything
+    ```
+  step_limit: 100
+  cost_limit: 0
+environment:
+  environment_class: windows_cmd
+  timeout: 60
+model:
+  model_class: webui
+  model_name: webui
+  action_regex: "```mswea_cmd_command\\s*\\n(.*?)\\n```"
+  send_system_message: false
+  observation_template: |
+    {% if output.exception_info -%}
+    <exception>{{output.exception_info}}</exception>
+    {% endif -%}
+    <returncode>{{output.returncode}}</returncode>
+    {% if output.output | length < 10000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>
+    The output of your last command was too long.
+    Please try a different command that produces less output.
+    If you're looking at a file you can view a smaller number of lines selectively (see the view example in the first message).
+    If you're using git grep, findstr or dir and it produced too much output, you can use a more selective search pattern.
+    If you really need to see something from the full command's output, you can redirect output to a file and then search in that file.
+    </warning>
+    {%- set elided_chars = output.output | length - 10000 -%}
+    <output_head>
+    {{ output.output[:5000] }}
+    </output_head>
+    <elided_chars>
+    {{ elided_chars }} characters elided
+    </elided_chars>
+    <output_tail>
+    {{ output.output[-5000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    Format error:
+
+    <error>
+    {{error}}
+    </error>
+
+    Here is general guidance on how to format your response:
+
+    Please always provide EXACTLY ONE action in triple backticks tagged mswea_cmd_command, found {{actions|length}} actions.
+
+    Please format your action as shown in <response_example>.
+
+    <response_example>
+    Here are some thoughts about why you want to perform the action.
+
+    ```mswea_cmd_command
+    <action>
+    ```
+    </response_example>
+
+    If you have completed your assignment, please consult the first message about how to
+    submit your solution (you will not be able to continue working on this task after that).
