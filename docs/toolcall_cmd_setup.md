@@ -1,4 +1,5 @@
 # Copy-paste setup: mini-swe-agent prompts + one cmd.exe tool
+n> All three parts below are also in a single file, [`windows/mini_cmd_tool.py`](../windows/mini_cmd_tool.py) (Python 3.10+, standard library only): `python mini_cmd_tool.py instruction`, `tool`, `run "<command>"`, `serve [port]`.
 
 For a chat platform that already parses tool calls and runs them on your PC.
 You only need three things from mini-swe-agent. Everything below is from upstream

@@ -1,4 +1,4 @@
-> **Fork note:** Windows cmd.exe support for mini-swe-agent. Copy-paste setup for a platform that already does tool calls: [docs/toolcall_cmd_setup.md](docs/toolcall_cmd_setup.md). Full CLI with a web-UI relay model: [docs/windows_cmd_webui.md](docs/windows_cmd_webui.md)
+> **Fork note:** Windows cmd.exe support for mini-swe-agent. **Everything in one copy-paste file** (prompt + tool + runner, standard library only): [windows/mini_cmd_tool.py](windows/mini_cmd_tool.py) — explained in [docs/toolcall_cmd_setup.md](docs/toolcall_cmd_setup.md). Full CLI with a web-UI relay model: [docs/windows_cmd_webui.md](docs/windows_cmd_webui.md)
 
 <div align="center">
 <a href="https://mini-swe-agent.com/latest/"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/mini-swe-agent-banner.svg" alt="mini-swe-agent banner" style="height: 7em"/></a>
